@@ -10,9 +10,7 @@
 
 This package provides an easy to use Netgsm service which can be used with the v3 (HTTPS, Bearer token), XML and Http apis.
 
-Bu paket, v3 (HTTPS, Bearer token), XML ve Http API ile çalışan kullanımı kolay bir Netgsm servisi sağlar.
-
-Dokümanın türkçe hali için: [BENIOKU](BENIOKU.md)
+Türkçe dokümantasyon için / Turkish documentation: [BENIOKU](BENIOKU.md)
 
 ## Contents
 
