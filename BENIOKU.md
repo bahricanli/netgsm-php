@@ -1,12 +1,13 @@
 # PHP Netgsm Client
 
-Bu paket, hem XML hem Http API ile çalışan kullanımı kolay bir Netgsm servisi sağlar.
+Bu paket, v3 (HTTPS, Bearer token), XML ve Http API ile çalışan kullanımı kolay bir Netgsm servisi sağlar.
 
-This package provides an easy to use Netgsm service which can be used with both XML and Http apis.
+This package provides an easy to use Netgsm service which can be used with the v3 (HTTPS, Bearer token), XML and Http apis.
 For the English version: [README](README.md)
 
 ## Contents
 
+- [Gereksinimler](#gereksinimler)
 - [Kurulum](#kurulum)
     - [Netgsm Servisinin Kurulmasi](#Netgsm-servisinin-kurulmasi)
 - [Kullanim](#kullanim)
@@ -18,12 +19,17 @@ For the English version: [README](README.md)
 - [Jenerik](#jenerik)
 - [Lisans](#lisans)
 
+## Gereksinimler
+
+- PHP 7.2 veya üzeri (PHP 8.4'e kadar test edildi)
+- Guzzle 7
+
 ## Kurulum
 
 Bu paket, composer kullanılarak kurulabilir.
 
 ``` bash
-composer require bahricanli/Netgsm-php
+composer require bahricanli/netgsm-php
 ```
 
 ### Netgsm Servisinin Kurulmasi
@@ -34,6 +40,7 @@ Netgsm servisini kullanabilmek için kayıt olunmalı ve kontör satın alınmal
 
 Önce, NetgsmService sınıfı, istenilen istemci uyarlaması kullanarak çalıştırılır.
 
+- **NetgsmV3Client** (önerilen)
 - **NetgsmXmlClient**
 - **NetgsmHttpClient** (Bu daha ziyade Rest servisi gibi ama HTTP demeyi tercih etmiş.)
 
@@ -63,6 +70,23 @@ $service = new NetgsmService(new NetgsmHttpClient(
     'outboxname'
 ), new ShortMessageFactory(), new ShortMessageCollectionFactory());
 ```
+
+v3 istemcisi:
+
+```php
+use BahriCanli\Netgsm\Http\Clients\NetgsmV3Client;
+
+$service = new NetgsmService(new NetgsmV3Client(
+    new GuzzleHttp\Client(['timeout' => 30]),
+    'api-key',   // API alt kullanıcısının API anahtarı
+    'outboxname' // Kayıtlı gönderici adı (msgheader), büyük/küçük harf duyarlı
+), new ShortMessageFactory(), new ShortMessageCollectionFactory());
+```
+
+v3 istemcisi önerilen istemcidir: Netgsm eski HTTP/XML API'lerini kapatmaktadır.
+API anahtarıyla alınan Bearer token ile kimlik doğrular ve 401 sonrası bir kez yeniler.
+İsteğe bağlı olarak `$baseUrl`, `$authUrl`, özel bir `TokenStoreInterface` (token'ı süreçler arasında paylaşmak için) ve
+`$encoding` (`DEFAULT`, `TURKISH` veya `UNICODE`) verilebilir.
 
 ### Metotlar
 

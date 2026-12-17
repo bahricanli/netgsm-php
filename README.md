@@ -2,20 +2,21 @@
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/bahricanli/Netgsm-php.svg?style=flat-square)](https://packagist.org/packages/bahricanli/Netgsm-php)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
-[![Build Status](https://img.shields.io/travis/bahricanli/Netgsm-php/master.svg?style=flat-square)](https://travis-ci.org/bahricanli/Netgsm-php)
+[![PHP Version](https://img.shields.io/badge/php-%5E7.2%20%7C%7C%20%5E8.0-blue.svg?style=flat-square)](composer.json)
 [![StyleCI](https://styleci.io/repos/121802100/shield?branch=master)](https://styleci.io/repos/121802100)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/bahricanli/Netgsm-php/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/bahricanli/Netgsm-php/?branch=master)
 [![Code Coverage](https://img.shields.io/scrutinizer/coverage/g/bahricanli/Netgsm-php/master.svg?style=flat-square)](https://scrutinizer-ci.com/g/bahricanli/Netgsm-php/?branch=master)
 [![Total Downloads](https://img.shields.io/packagist/dt/bahricanli/Netgsm-php.svg?style=flat-square)](https://packagist.org/packages/bahricanli/Netgsm-php)
 
-This package provides an easy to use Netgsm service which can be used with both XML and Http apis.
+This package provides an easy to use Netgsm service which can be used with the v3 (HTTPS, Bearer token), XML and Http apis.
 
-Bu paket, hem XML hem Http API ile çalışan kullanımı kolay bir Netgsm servisi sağlar.
+Bu paket, v3 (HTTPS, Bearer token), XML ve Http API ile çalışan kullanımı kolay bir Netgsm servisi sağlar.
 
 Dokümanın türkçe hali için: [BENIOKU](BENIOKU.md)
 
 ## Contents
 
+- [Requirements](#requirements)
 - [Installation](#installation)
     - [Setting up the Netgsm service](#setting-up-the-Netgsm-service)
 - [Usage](#usage)
@@ -27,12 +28,17 @@ Dokümanın türkçe hali için: [BENIOKU](BENIOKU.md)
 - [Credits](#credits)
 - [License](#license)
 
+## Requirements
+
+- PHP 7.2 or higher (tested up to PHP 8.4)
+- Guzzle 7
+
 ## Installation
 
 You can install this package via composer:
 
 ``` bash
-composer require bahricanli/Netgsm-php
+composer require bahricanli/netgsm-php
 ```
 
 ### Setting up the Netgsm service
@@ -42,13 +48,13 @@ You will need to register to Netgsm to use this channel.
 ## Usage
 
 First, boot the NetgsmService with your desired client implementation.
+- **NetgsmV3Client** (recommended)
 - **NetgsmXmlClient**
 - **NetgsmHttpClient** (This is actually a Rest-Like client but the vendor names their API that way.)
 
 ```php
 require __DIR__ . '/../vendor/autoload.php';
 
-use BahriCanli\Netgsm\NetgsmService;
 use BahriCanli\Netgsm\NetgsmService;
 use BahriCanli\Netgsm\ShortMessageFactory;
 use BahriCanli\Netgsm\Http\Clients\NetgsmXmlClient;
@@ -72,6 +78,23 @@ $service = new NetgsmService(new NetgsmHttpClient(
     'outboxname'
 ), new ShortMessageFactory(), new ShortMessageCollectionFactory());
 ```
+
+The v3 client:
+
+```php
+use BahriCanli\Netgsm\Http\Clients\NetgsmV3Client;
+
+$service = new NetgsmService(new NetgsmV3Client(
+    new GuzzleHttp\Client(['timeout' => 30]),
+    'api-key',   // API key of the API sub-user
+    'outboxname' // Registered sender (msgheader), case sensitive
+), new ShortMessageFactory(), new ShortMessageCollectionFactory());
+```
+
+The v3 client is the recommended one: Netgsm is shutting down the old HTTP/XML APIs.
+It authenticates with a Bearer token fetched using the API key and renews it once after a 401.
+Optionally pass `$baseUrl`, `$authUrl`, a custom `TokenStoreInterface` (to share the token between processes) and
+`$encoding` (`DEFAULT`, `TURKISH` or `UNICODE`).
 
 ### Available methods
 
