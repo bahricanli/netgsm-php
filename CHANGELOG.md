@@ -2,6 +2,12 @@
 
 All notable changes to `Netgsm-php` will be documented in this file
 
+## 1.1.1
+
+- Adds a GitHub Actions workflow that runs the test suite on PHP 7.2 - 8.4.
+- Updates the README for the v3 client and PHP 8.4; the main README is now English only and links to the Turkish `BENIOKU.md`.
+- Cleans up `phpunit.xml.dist` (removes options PHPUnit no longer accepts).
+
 ## 1.1.0
 
 - Adds `NetgsmV3Client` for the Netgsm SMS API v3 (HTTPS, Bearer token) with a pluggable token store, and `ShortMessageCollection::items()`. The old HTTP/XML clients are unchanged; Netgsm is shutting those down.
