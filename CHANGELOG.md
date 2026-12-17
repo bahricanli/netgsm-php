@@ -2,6 +2,11 @@
 
 All notable changes to `Netgsm-php` will be documented in this file
 
+## 1.1.0
+
+- Adds `NetgsmV3Client` for the Netgsm SMS API v3 (HTTPS, Bearer token) with a pluggable token store, and `ShortMessageCollection::items()`. The old HTTP/XML clients are unchanged; Netgsm is shutting those down.
+- Requires PHP >= 7.2 (Guzzle 7 already did).
+
 ## 1.2.0 - 2018-02-28
 - Adds the ability to use short message and short message collection objects with service methods.
 

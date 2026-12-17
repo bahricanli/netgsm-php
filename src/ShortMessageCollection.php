@@ -35,6 +35,16 @@ class ShortMessageCollection
     }
 
     /**
+     * Get the short messages of the collection.
+     *
+     * @return ShortMessage[]
+     */
+    public function items()
+    {
+        return $this->items;
+    }
+
+    /**
      * Get the xml representation of the items.
      *
      * @return string
