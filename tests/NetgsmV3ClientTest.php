@@ -163,4 +163,23 @@ class NetgsmV3ClientTest extends TestCase
         $store->put('y', -1);
         $this->assertNull($store->get());
     }
+
+    /** @test */
+    public function it_normalizes_phone_numbers()
+    {
+        $cases = [
+            '905551112233' => '905551112233',
+            '05551112233' => '905551112233',
+            '5551112233' => '905551112233',
+            '0 (555) 111 22 33' => '905551112233',
+            '+90 555 111 22 33' => '+905551112233',
+            '00905551112233' => '+905551112233',
+            '+49 1512 3456789' => '+4915123456789',
+            '0049 1512 3456789' => '+4915123456789',
+        ];
+
+        foreach ($cases as $input => $expected) {
+            $this->assertSame($expected, NetgsmV3Client::normalizeRecipient($input), $input);
+        }
+    }
 }

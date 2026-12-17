@@ -45,7 +45,7 @@ class NetgsmV3Client implements NetgsmClientInterface
         $sender,
         $baseUrl = null,
         $authUrl = null,
-        TokenStoreInterface $tokens = null,
+        ?TokenStoreInterface $tokens = null,
         $encoding = 'DEFAULT'
     ) {
         $this->http = $http;
@@ -83,7 +83,7 @@ class NetgsmV3Client implements NetgsmClientInterface
 
         foreach ($shortMessages as $shortMessage) {
             foreach ($shortMessage->receivers() as $receiver) {
-                $messages[] = ['text' => $shortMessage->body(), 'recipient' => $receiver];
+                $messages[] = ['text' => $shortMessage->body(), 'recipient' => self::normalizeRecipient($receiver)];
             }
         }
 
@@ -104,6 +104,40 @@ class NetgsmV3Client implements NetgsmClientInterface
         }
 
         return new NetgsmV3Response($result['status'], $result['json']);
+    }
+
+    /**
+     * Bring a phone number into the shape the v3 API accepts: 905XXXXXXXXX
+     * for Turkish numbers, +<country code><number> for the rest.
+     *
+     * @param  string $number
+     *
+     * @return string
+     */
+    public static function normalizeRecipient($number)
+    {
+        $number = preg_replace('/[\s().\-]/', '', trim((string) $number));
+        $plus = strpos($number, '+') === 0;
+        $digits = preg_replace('/\D/', '', $number);
+
+        if (! $plus && strpos($digits, '00') === 0) {
+            $plus = true;
+            $digits = substr($digits, 2);
+        }
+
+        if ($plus) {
+            return '+'.$digits;
+        }
+
+        if (strlen($digits) === 11 && $digits[0] === '0') {
+            return '90'.substr($digits, 1);
+        }
+
+        if (strlen($digits) === 10 && $digits[0] === '5') {
+            return '90'.$digits;
+        }
+
+        return $digits;
     }
 
     private function token($renew = false)
